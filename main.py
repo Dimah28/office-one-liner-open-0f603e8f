@@ -73,7 +73,13 @@ def main() -> None:
     validate_entry(LINE)
     out_dir = Path(OUTPUT_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+    target = out_dir / "entry.txt"
+    target.write_text(LINE + "\n", encoding="utf-8")
+    # Read back and verify: the graded artifact must be exactly the
+    # validated line plus one newline, byte for byte. A silent short
+    # write or encoding slip here would otherwise ship a wrong entry.
+    if target.read_bytes() != (LINE + "\n").encode("utf-8"):
+        raise ValueError("entry.txt on disk does not match the validated line")
     print(LINE)
 
 
